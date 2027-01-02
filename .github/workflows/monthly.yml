@@ -61,6 +61,7 @@ jobs:
         env:
           MSA_CONTACT: ${{ vars.MSA_CONTACT }}
           MSA_DELAY: "3"
+          MSA_FREQUENCY: ${{ vars.MSA_FREQUENCY }}
         run: |
           if [ "${{ github.event.inputs.force }}" = "true" ]; then
             python update/msa_update.py --force

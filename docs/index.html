@@ -378,6 +378,11 @@ td.veh img.vic{height:22px}
 @media(max-width:1090px){.top::after{display:none}}
 .top>.wrap,.top>.stripe{position:relative;z-index:1}
 @media(min-width:761px){.top .head .sub,.top nav button,.top nav a.navlink{text-shadow:0 0 3px var(--surface),0 0 7px var(--surface),0 0 12px var(--surface)}}
+.hstat{font:600 12px/1.45 var(--body);letter-spacing:.01em;color:var(--muted);text-align:right;margin:2px 0 8px}
+.hstat b{color:var(--ink);font-weight:700}
+.top .hstat{text-shadow:0 0 3px var(--surface),0 0 7px var(--surface),0 0 12px var(--surface)}
+@media(min-width:1100px){.hstat{position:absolute;top:13px;right:52px;margin:0;z-index:2;font-size:11.5px}}
+@media(max-width:760px){.hstat{text-align:left;margin:6px 0 8px}}
 #themebtn{position:absolute;top:14px;right:0;z-index:3;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;opacity:.9}
 #themebtn:hover{border-color:var(--accent);color:var(--accent);opacity:1}
 #themebtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -415,6 +420,7 @@ tr:has(.tmpm) td:last-child,tr.tmp td:last-child{box-shadow:inset -3px 0 0 var(-
       <button data-view="games">Games</button>
       <a class="navlink" href="https://banzhaf.chickenkiller.com/index.php" target="_blank" rel="noopener noreferrer" title="Opens joban123's original site in a new tab">Joban123 &#8599;</a>
     </nav>
+    <div class="hstat" id="hstat" hidden></div>
   </div>
 </header>
 
@@ -2059,7 +2065,29 @@ function diffSnap(a,b){ // what is new in b compared with a
   d.moves.sort(function(x,y){return Math.abs(y.from-y.to)-Math.abs(x.from-x.to)||x.to-y.to});
   return d;
 }
+/* header: when the data was last collected from joban123's site, and when the next scheduled update runs (04:17 UTC on the days the workflow is set to update) */
+function nextUpdate(freq,from){
+  if(freq==='manual')return null;
+  var d0=new Date(Date.UTC(from.getUTCFullYear(),from.getUTCMonth(),from.getUTCDate(),4,17)),i,c,dow,day,jan4,wk;
+  for(i=0;i<70;i++){
+    c=new Date(d0.getTime()+i*86400000);if(c<=from)continue;
+    dow=c.getUTCDay()||7;day=c.getUTCDate();
+    var th=new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth(),c.getUTCDate()));th.setUTCDate(th.getUTCDate()+4-dow);      /* ISO week number */
+    jan4=Date.UTC(th.getUTCFullYear(),0,1);wk=Math.ceil(((th-jan4)/86400000+1)/7);
+    if(freq==='daily'||(freq==='weekly'&&dow===1)||(freq==='fortnightly'&&dow===1&&wk%2===0)||(freq!=='weekly'&&freq!=='fortnightly'&&freq!=='daily'&&dow===1&&day<=7))return c;
+  }
+  return null;
+}
+function headStat(){
+  var el=document.getElementById('hstat');if(!el||!core||!core.meta)return;
+  var cl=core.meta.collected,ce=cl&&Date.parse(cl),fq=String(core.meta.frequency||'weekly').toLowerCase();
+  var nx=nextUpdate(fq,new Date()),h='';
+  if(ce)h+='Last updated from Joban\'s: <b>'+dt(ce/1000)+'</b>';
+  h+=(h?'<br>':'')+'Next scheduled update: <b>'+(nx?nx.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(',',''):'on request only')+'</b>';
+  el.innerHTML=h;el.hidden=false;
+}
 function checkChanges(){
+  try{headStat()}catch(e){}
   try{var cl=core.meta&&core.meta.collected,ce=cl&&Date.parse(cl),cs=document.getElementById('coll');if(cs&&ce)cs.textContent=dt(ce/1000)}catch(e){}
   var stamp=(core.meta&&(core.meta.sourceLastChange||core.meta.collected))||'',snap=takeSnapshot(),st=null,now=Date.now();
   try{st=JSON.parse(localStorage.getItem(SNAPKEY)||'null')}catch(e){st=null}

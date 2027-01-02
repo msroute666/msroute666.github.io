@@ -414,7 +414,8 @@ def main():
     raw["meta"] = {"collected": dt.date.today().isoformat(),
                    "source": "banzhaf.chickenkiller.com (joban123 MotorStorm Apocalypse site)",
                    "epoch": "unix seconds UTC; times in centiseconds",
-                   "sourceLastChange": stamp}
+                   "sourceLastChange": stamp,
+                   "frequency": (os.environ.get("MSA_FREQUENCY") or "monthly").strip().lower()}
     raw["meta"]["historyPending"] = raw.pop("_pending", [])
     RAW.write_text(json.dumps(raw, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     write_site(raw)
